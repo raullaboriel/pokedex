@@ -8,7 +8,10 @@
 2. Ejecutar `yarn install`.
 3. Tener Nest CLI instalado `npm i -g @nestjs/cli`.
 4. Levantar la base de datos `docker-compose up -d`.
-5. Levantar la aplicación `yarn run start:dev`.
+5. Clonar el archivo `env.template` y renombrar la copia a `.env`.
+6. Llenar las variables de entorno definidas en el `.env`.
+7. Levantar la aplicación `yarn run start:dev`.
+8. Reconstruir la base de datos con la ruta `/api/v2/seed`.
 
 # Tech Stack
 

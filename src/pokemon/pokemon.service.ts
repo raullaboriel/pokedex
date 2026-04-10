@@ -5,12 +5,16 @@ import { Model } from 'mongoose';
 import { Pokemon } from './entities/pokemon.entity';
 import { InjectModel } from '@nestjs/mongoose';
 import { isMongoId } from 'class-validator';
+import { PaginationDto } from 'src/common/dto/pagination.dto';
+import { ConfigService } from '@nestjs/config';
+import { EnvConfiguration } from 'src/config/env.config';
 
 @Injectable()
 export class PokemonService {
   constructor(
     @InjectModel(Pokemon.name)
-    private readonly pokemonModel: Model<Pokemon>
+    private readonly pokemonModel: Model<Pokemon>,
+    private readonly configService: ConfigService<ReturnType<typeof EnvConfiguration>>
   ) { }
 
   async create(createPokemonDto: CreatePokemonDto) {
@@ -19,8 +23,25 @@ export class PokemonService {
     return pokemon;
   }
 
-  findAll() {
-    return `This action returns all pokemon`;
+  async createMany(pokemons: CreatePokemonDto[]) {
+    return await this.pokemonModel.insertMany(pokemons.map(pokemon => ({
+      ...pokemon,
+      name: pokemon.name.toLowerCase()
+    })));
+  }
+
+  findAll(paginationDto: PaginationDto) {
+    const defaultLimit = +this.configService.getOrThrow('defaultLimit', {
+      infer: true
+    });
+
+    const { limit = defaultLimit, offset = 0 } = paginationDto;
+    return this.pokemonModel
+      .find()
+      .limit(limit)
+      .skip(offset)
+      .select('-__v')
+      .sort({ no: 1 });
   }
 
   async findOne(id: string) {

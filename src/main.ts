@@ -11,11 +11,15 @@ async function bootstrap() {
     new ValidationPipe({
       whitelist: true,
       forbidNonWhitelisted: true,
+      transform: true,
+      transformOptions: { enableImplicitConversion: true },
     })
   );
 
   app.useGlobalFilters(new MongoExceptionFilter());
 
-  await app.listen(process.env.PORT ?? 1234);
+  await app.listen(Number(process.env.PORT!));
+
+  console.log(`App running on port ${process.env.PORT}`);
 }
 bootstrap();
